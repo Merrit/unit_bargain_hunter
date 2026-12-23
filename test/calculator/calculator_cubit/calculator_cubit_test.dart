@@ -71,25 +71,31 @@ Future<void> main() async {
       storageService = MockStorageService();
       when(() => storageService.getValue('activeSheetId'))
           .thenAnswer((_) async => '1');
-      when(() => storageService.saveValue(
-            key: 'activeSheetId',
-            value: any(named: 'value'),
-          )).thenAnswer((_) async => Future.value());
+      when(
+        () => storageService.saveValue(
+          key: 'activeSheetId',
+          value: any(named: 'value'),
+        ),
+      ).thenAnswer((_) async => Future.value());
       when(() => storageService.getValue('lastSynced'))
           .thenAnswer((_) async {});
       when(() => storageService.getValue('showSidePanel'))
           .thenAnswer((_) async => true);
       when(() => storageService.getStorageAreaValues('sheets'))
           .thenAnswer((_) async => []);
-      when(() => storageService.saveValue(
-            key: any(named: 'key'),
-            value: any(named: 'value'),
-            storageArea: any(named: 'storageArea'),
-          )).thenAnswer((_) async => Future.value());
-      when(() => storageService.deleteValue(
-            any(),
-            storageArea: any(named: 'storageArea'),
-          )).thenAnswer((_) async => Future.value());
+      when(
+        () => storageService.saveValue(
+          key: any(named: 'key'),
+          value: any(named: 'value'),
+          storageArea: any(named: 'storageArea'),
+        ),
+      ).thenAnswer((_) async => Future.value());
+      when(
+        () => storageService.deleteValue(
+          any(),
+          storageArea: any(named: 'storageArea'),
+        ),
+      ).thenAnswer((_) async => Future.value());
 
       // Mock the SyncService
       syncRepository = MockSyncRepository();
@@ -122,16 +128,18 @@ Future<void> main() async {
     });
 
     test('added item is in correct order', () {
-      final initialItems =
-          cubit.state.activeSheet?.items.map((e) => e.uuid).toList();
+      final initialItems = cubit.state.activeSheet?.items
+          .map((e) => e.uuid)
+          .toList();
 
       cubit.addItem();
 
       expect(cubit.state.activeSheet?.items[0].uuid, initialItems![0]);
       expect(cubit.state.activeSheet?.items[1].uuid, initialItems[1]);
 
-      final updatedItems =
-          cubit.state.activeSheet?.items.map((e) => e.uuid).toList();
+      final updatedItems = cubit.state.activeSheet?.items
+          .map((e) => e.uuid)
+          .toList();
       final newItem = updatedItems![2];
 
       expect(initialItems.contains(newItem), false);
@@ -295,245 +303,270 @@ Future<void> main() async {
             .thenAnswer((_) async => null);
 
         // Mock the SyncRepository
-        when(() => syncRepository.upload(
-              fileName: any(named: 'fileName'),
-              data: any(named: 'data'),
-            )).thenAnswer((_) async => true);
-      });
-
-      test('remote sheets are returned if there is no sync time saved locally',
-          () async {
-        // expect state to have default sheet
-        expect(cubit.state.sheets.length, 1);
-        expect(cubit.state.sheets.first.name, 'Unnamed Sheet');
-
-        final remoteSheets = [
-          Sheet(name: 'Oats', index: 0),
-          Sheet(name: 'Rice', index: 1),
-          Sheet(name: 'Sugar', index: 2),
-        ];
-
-        final remoteLastSynced = DateTime //
-                .now()
-            .subtract(const Duration(hours: 2));
-
-        when(() => storageService.getValue('lastSynced'))
-            .thenAnswer((_) async => null);
-        when(() => syncRepository.download(fileName: any(named: 'fileName')))
-            .thenAnswer((_) async => SyncData(
-                  lastSynced: remoteLastSynced,
-                  sheets: remoteSheets,
-                ).toBytes());
-
-        await cubit.syncData();
-
-        expect(cubit.state.sheets.length, 3);
-        expect(cubit.state.sheets, remoteSheets);
+        when(
+          () => syncRepository.upload(
+            fileName: any(named: 'fileName'),
+            data: any(named: 'data'),
+          ),
+        ).thenAnswer((_) async => true);
       });
 
       test(
-          'local sheets are returned if there is a sync time saved locally and '
-          'the remote sync time is older', () async {
-        // expect state to have default sheet
-        expect(cubit.state.sheets.length, 1);
-        expect(cubit.state.sheets.first.name, 'Unnamed Sheet');
-        expect(cubit.state.sheets.first.items.length, 2);
+        'remote sheets are returned if there is no sync time saved locally',
+        () async {
+          // expect state to have default sheet
+          expect(cubit.state.sheets.length, 1);
+          expect(cubit.state.sheets.first.name, 'Unnamed Sheet');
 
-        // Customize local sheet
-        cubit.updateActiveSheet(
-          cubit.state.activeSheet!.copyWith(name: 'Oats'),
-        );
+          final remoteSheets = [
+            Sheet(name: 'Oats', index: 0),
+            Sheet(name: 'Rice', index: 1),
+            Sheet(name: 'Sugar', index: 2),
+          ];
 
-        cubit.updateItem(
-            item: cubit.state.activeSheet!.items[0].copyWith(
-          location: 'Costco',
-          price: 2,
-          quantity: 900,
-          unit: Unit.gram,
-        ));
+          final remoteLastSynced =
+              DateTime //
+                  .now()
+                  .subtract(const Duration(hours: 2));
 
-        cubit.updateItem(
-            item: cubit.state.activeSheet!.items[1].copyWith(
-          location: 'Walmart',
-          price: 4,
-          quantity: 0.2,
-          unit: Unit.kilogram,
-        ));
-
-        // Verify local sheet and items are customized
-        expect(cubit.state.sheets.length, 1);
-        expect(cubit.state.sheets.first.name, 'Oats');
-        expect(cubit.state.sheets.first.items.length, 2);
-        expect(cubit.state.sheets.first.items[0].location, 'Costco');
-        expect(cubit.state.sheets.first.items[0].price, 2);
-        expect(cubit.state.sheets.first.items[0].quantity, 900);
-        expect(cubit.state.sheets.first.items[0].unit, Unit.gram);
-        expect(cubit.state.sheets.first.items[1].location, 'Walmart');
-        expect(cubit.state.sheets.first.items[1].price, 4);
-        expect(cubit.state.sheets.first.items[1].quantity, 0.2);
-        expect(cubit.state.sheets.first.items[1].unit, Unit.kilogram);
-
-        final remoteSheets = [
-          Sheet(name: 'Rice', index: 0),
-          Sheet(name: 'Sugar', index: 1),
-        ];
-
-        final remoteLastSynced = DateTime //
-                .now()
-            .subtract(const Duration(days: 20));
-
-        final localLastSynced = DateTime //
-                .now()
-            .subtract(const Duration(days: 5));
-
-        when(() => storageService.getValue('lastSynced'))
-            .thenAnswer((_) async => localLastSynced.toUtc().toIso8601String());
-        when(() => syncRepository.download(fileName: any(named: 'fileName')))
-            .thenAnswer((_) async => SyncData(
+          when(() => storageService.getValue('lastSynced'))
+              .thenAnswer((_) async => null);
+          when(() => syncRepository.download(fileName: any(named: 'fileName')))
+              .thenAnswer(
+                (_) async => SyncData(
                   lastSynced: remoteLastSynced,
                   sheets: remoteSheets,
-                ).toBytes());
+                ).toBytes(),
+              );
 
-        await cubit.syncData();
+          await cubit.syncData();
 
-        expect(cubit.state.sheets.length, 1);
-        expect(cubit.state.sheets.first.name, 'Oats');
-        expect(cubit.state.sheets.first.items.length, 2);
-        expect(cubit.state.sheets.first.items[0].location, 'Costco');
-        expect(cubit.state.sheets.first.items[0].price, 2);
-        expect(cubit.state.sheets.first.items[0].quantity, 900);
-        expect(cubit.state.sheets.first.items[0].unit, Unit.gram);
-        expect(cubit.state.sheets.first.items[1].location, 'Walmart');
-        expect(cubit.state.sheets.first.items[1].price, 4);
-        expect(cubit.state.sheets.first.items[1].quantity, 0.2);
-        expect(cubit.state.sheets.first.items[1].unit, Unit.kilogram);
-      });
+          expect(cubit.state.sheets.length, 3);
+          expect(cubit.state.sheets, remoteSheets);
+        },
+      );
 
       test(
-          'remote sheets are returned if there is a sync time saved locally and '
-          'the remote sync time is newer', () async {
-        // expect state to have default sheet
-        expect(cubit.state.sheets.length, 1);
-        expect(cubit.state.sheets.first.name, 'Unnamed Sheet');
-        expect(cubit.state.sheets.first.items.length, 2);
+        'local sheets are returned if there is a sync time saved locally and '
+        'the remote sync time is older',
+        () async {
+          // expect state to have default sheet
+          expect(cubit.state.sheets.length, 1);
+          expect(cubit.state.sheets.first.name, 'Unnamed Sheet');
+          expect(cubit.state.sheets.first.items.length, 2);
 
-        // Customize local sheet
-        cubit.updateActiveSheet(
-          cubit.state.activeSheet!.copyWith(name: 'Oats'),
-        );
+          // Customize local sheet
+          cubit.updateActiveSheet(
+            cubit.state.activeSheet!.copyWith(name: 'Oats'),
+          );
 
-        cubit.updateItem(
+          cubit.updateItem(
             item: cubit.state.activeSheet!.items[0].copyWith(
-          location: 'Costco',
-          price: 2,
-          quantity: 900,
-          unit: Unit.gram,
-        ));
+              location: 'Costco',
+              price: 2,
+              quantity: 900,
+              unit: Unit.gram,
+            ),
+          );
 
-        cubit.updateItem(
+          cubit.updateItem(
             item: cubit.state.activeSheet!.items[1].copyWith(
-          location: 'Walmart',
-          price: 4,
-          quantity: 0.2,
-          unit: Unit.kilogram,
-        ));
+              location: 'Walmart',
+              price: 4,
+              quantity: 0.2,
+              unit: Unit.kilogram,
+            ),
+          );
 
-        // Verify local sheet and items are customized
-        expect(cubit.state.sheets.length, 1);
-        expect(cubit.state.sheets.first.name, 'Oats');
-        expect(cubit.state.sheets.first.items.length, 2);
-        expect(cubit.state.sheets.first.items[0].location, 'Costco');
-        expect(cubit.state.sheets.first.items[0].price, 2);
-        expect(cubit.state.sheets.first.items[0].quantity, 900);
-        expect(cubit.state.sheets.first.items[0].unit, Unit.gram);
-        expect(cubit.state.sheets.first.items[1].location, 'Walmart');
-        expect(cubit.state.sheets.first.items[1].price, 4);
-        expect(cubit.state.sheets.first.items[1].quantity, 0.2);
-        expect(cubit.state.sheets.first.items[1].unit, Unit.kilogram);
+          // Verify local sheet and items are customized
+          expect(cubit.state.sheets.length, 1);
+          expect(cubit.state.sheets.first.name, 'Oats');
+          expect(cubit.state.sheets.first.items.length, 2);
+          expect(cubit.state.sheets.first.items[0].location, 'Costco');
+          expect(cubit.state.sheets.first.items[0].price, 2);
+          expect(cubit.state.sheets.first.items[0].quantity, 900);
+          expect(cubit.state.sheets.first.items[0].unit, Unit.gram);
+          expect(cubit.state.sheets.first.items[1].location, 'Walmart');
+          expect(cubit.state.sheets.first.items[1].price, 4);
+          expect(cubit.state.sheets.first.items[1].quantity, 0.2);
+          expect(cubit.state.sheets.first.items[1].unit, Unit.kilogram);
 
-        final remoteSheets = [
-          Sheet(
-            name: 'Rice',
-            index: 0,
-            items: [
-              Item(
-                details: 'Large bag',
-                location: 'Costco',
-                price: 2,
-                quantity: 900,
-                unit: Unit.gram,
-              ),
-              Item(
-                details: 'Box',
-                location: 'Walmart',
-                price: 4,
-                quantity: 0.2,
-                unit: Unit.kilogram,
-              ),
-            ],
-          ),
-          Sheet(
-            name: 'Sugar',
-            index: 1,
-            items: [
-              Item(
-                location: 'Costco',
-                price: 2,
-                quantity: 500,
-                unit: Unit.gram,
-              ),
-              Item(
-                location: 'Walmart',
-                price: 4,
-                quantity: 0.125,
-                unit: Unit.kilogram,
-              ),
-            ],
-          ),
-        ];
+          final remoteSheets = [
+            Sheet(name: 'Rice', index: 0),
+            Sheet(name: 'Sugar', index: 1),
+          ];
 
-        final remoteLastSynced = DateTime //
-                .now()
-            .subtract(const Duration(days: 5));
+          final remoteLastSynced =
+              DateTime //
+                  .now()
+                  .subtract(const Duration(days: 20));
 
-        final localLastSynced = DateTime //
-                .now()
-            .subtract(const Duration(days: 20));
+          final localLastSynced =
+              DateTime //
+                  .now()
+                  .subtract(const Duration(days: 5));
 
-        when(() => storageService.getValue('lastSynced'))
-            .thenAnswer((_) async => localLastSynced.toUtc().toIso8601String());
-        when(() => syncRepository.download(fileName: any(named: 'fileName')))
-            .thenAnswer((_) async => SyncData(
+          when(
+            () => storageService.getValue('lastSynced'),
+          ).thenAnswer((_) async => localLastSynced.toUtc().toIso8601String());
+          when(() => syncRepository.download(fileName: any(named: 'fileName')))
+              .thenAnswer(
+                (_) async => SyncData(
                   lastSynced: remoteLastSynced,
                   sheets: remoteSheets,
-                ).toBytes());
+                ).toBytes(),
+              );
 
-        await cubit.syncData();
+          await cubit.syncData();
 
-        expect(cubit.state.sheets.length, 2);
+          expect(cubit.state.sheets.length, 1);
+          expect(cubit.state.sheets.first.name, 'Oats');
+          expect(cubit.state.sheets.first.items.length, 2);
+          expect(cubit.state.sheets.first.items[0].location, 'Costco');
+          expect(cubit.state.sheets.first.items[0].price, 2);
+          expect(cubit.state.sheets.first.items[0].quantity, 900);
+          expect(cubit.state.sheets.first.items[0].unit, Unit.gram);
+          expect(cubit.state.sheets.first.items[1].location, 'Walmart');
+          expect(cubit.state.sheets.first.items[1].price, 4);
+          expect(cubit.state.sheets.first.items[1].quantity, 0.2);
+          expect(cubit.state.sheets.first.items[1].unit, Unit.kilogram);
+        },
+      );
 
-        expect(cubit.state.sheets.first.name, 'Rice');
-        expect(cubit.state.sheets.first.items.length, 2);
-        expect(cubit.state.sheets.first.items[0].location, 'Costco');
-        expect(cubit.state.sheets.first.items[0].price, 2);
-        expect(cubit.state.sheets.first.items[0].quantity, 900);
-        expect(cubit.state.sheets.first.items[0].unit, Unit.gram);
-        expect(cubit.state.sheets.first.items[1].location, 'Walmart');
-        expect(cubit.state.sheets.first.items[1].price, 4);
-        expect(cubit.state.sheets.first.items[1].quantity, 0.2);
-        expect(cubit.state.sheets.first.items[1].unit, Unit.kilogram);
+      test(
+        'remote sheets are returned if there is a sync time saved locally and '
+        'the remote sync time is newer',
+        () async {
+          // expect state to have default sheet
+          expect(cubit.state.sheets.length, 1);
+          expect(cubit.state.sheets.first.name, 'Unnamed Sheet');
+          expect(cubit.state.sheets.first.items.length, 2);
 
-        expect(cubit.state.sheets[1].name, 'Sugar');
-        expect(cubit.state.sheets[1].items.length, 2);
-        expect(cubit.state.sheets[1].items[0].location, 'Costco');
-        expect(cubit.state.sheets[1].items[0].price, 2);
-        expect(cubit.state.sheets[1].items[0].quantity, 500);
-        expect(cubit.state.sheets[1].items[0].unit, Unit.gram);
-        expect(cubit.state.sheets[1].items[1].location, 'Walmart');
-        expect(cubit.state.sheets[1].items[1].price, 4);
-        expect(cubit.state.sheets[1].items[1].quantity, 0.125);
-        expect(cubit.state.sheets[1].items[1].unit, Unit.kilogram);
-      });
+          // Customize local sheet
+          cubit.updateActiveSheet(
+            cubit.state.activeSheet!.copyWith(name: 'Oats'),
+          );
+
+          cubit.updateItem(
+            item: cubit.state.activeSheet!.items[0].copyWith(
+              location: 'Costco',
+              price: 2,
+              quantity: 900,
+              unit: Unit.gram,
+            ),
+          );
+
+          cubit.updateItem(
+            item: cubit.state.activeSheet!.items[1].copyWith(
+              location: 'Walmart',
+              price: 4,
+              quantity: 0.2,
+              unit: Unit.kilogram,
+            ),
+          );
+
+          // Verify local sheet and items are customized
+          expect(cubit.state.sheets.length, 1);
+          expect(cubit.state.sheets.first.name, 'Oats');
+          expect(cubit.state.sheets.first.items.length, 2);
+          expect(cubit.state.sheets.first.items[0].location, 'Costco');
+          expect(cubit.state.sheets.first.items[0].price, 2);
+          expect(cubit.state.sheets.first.items[0].quantity, 900);
+          expect(cubit.state.sheets.first.items[0].unit, Unit.gram);
+          expect(cubit.state.sheets.first.items[1].location, 'Walmart');
+          expect(cubit.state.sheets.first.items[1].price, 4);
+          expect(cubit.state.sheets.first.items[1].quantity, 0.2);
+          expect(cubit.state.sheets.first.items[1].unit, Unit.kilogram);
+
+          final remoteSheets = [
+            Sheet(
+              name: 'Rice',
+              index: 0,
+              items: [
+                Item(
+                  details: 'Large bag',
+                  location: 'Costco',
+                  price: 2,
+                  quantity: 900,
+                  unit: Unit.gram,
+                ),
+                Item(
+                  details: 'Box',
+                  location: 'Walmart',
+                  price: 4,
+                  quantity: 0.2,
+                  unit: Unit.kilogram,
+                ),
+              ],
+            ),
+            Sheet(
+              name: 'Sugar',
+              index: 1,
+              items: [
+                Item(
+                  location: 'Costco',
+                  price: 2,
+                  quantity: 500,
+                  unit: Unit.gram,
+                ),
+                Item(
+                  location: 'Walmart',
+                  price: 4,
+                  quantity: 0.125,
+                  unit: Unit.kilogram,
+                ),
+              ],
+            ),
+          ];
+
+          final remoteLastSynced =
+              DateTime //
+                  .now()
+                  .subtract(const Duration(days: 5));
+
+          final localLastSynced =
+              DateTime //
+                  .now()
+                  .subtract(const Duration(days: 20));
+
+          when(
+            () => storageService.getValue('lastSynced'),
+          ).thenAnswer((_) async => localLastSynced.toUtc().toIso8601String());
+          when(() => syncRepository.download(fileName: any(named: 'fileName')))
+              .thenAnswer(
+                (_) async => SyncData(
+                  lastSynced: remoteLastSynced,
+                  sheets: remoteSheets,
+                ).toBytes(),
+              );
+
+          await cubit.syncData();
+
+          expect(cubit.state.sheets.length, 2);
+
+          expect(cubit.state.sheets.first.name, 'Rice');
+          expect(cubit.state.sheets.first.items.length, 2);
+          expect(cubit.state.sheets.first.items[0].location, 'Costco');
+          expect(cubit.state.sheets.first.items[0].price, 2);
+          expect(cubit.state.sheets.first.items[0].quantity, 900);
+          expect(cubit.state.sheets.first.items[0].unit, Unit.gram);
+          expect(cubit.state.sheets.first.items[1].location, 'Walmart');
+          expect(cubit.state.sheets.first.items[1].price, 4);
+          expect(cubit.state.sheets.first.items[1].quantity, 0.2);
+          expect(cubit.state.sheets.first.items[1].unit, Unit.kilogram);
+
+          expect(cubit.state.sheets[1].name, 'Sugar');
+          expect(cubit.state.sheets[1].items.length, 2);
+          expect(cubit.state.sheets[1].items[0].location, 'Costco');
+          expect(cubit.state.sheets[1].items[0].price, 2);
+          expect(cubit.state.sheets[1].items[0].quantity, 500);
+          expect(cubit.state.sheets[1].items[0].unit, Unit.gram);
+          expect(cubit.state.sheets[1].items[1].location, 'Walmart');
+          expect(cubit.state.sheets[1].items[1].price, 4);
+          expect(cubit.state.sheets[1].items[1].quantity, 0.125);
+          expect(cubit.state.sheets[1].items[1].unit, Unit.kilogram);
+        },
+      );
     });
   });
 }

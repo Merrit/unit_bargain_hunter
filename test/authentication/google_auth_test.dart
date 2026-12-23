@@ -17,13 +17,14 @@ void main() {
   void mockAuthorization({required String? silent, String? prompted}) {
     when(() => platform.clientAuthorizationTokensForScopes(any()))
         .thenAnswer((invocation) async {
-      final params = invocation.positionalArguments.single
-          as ClientAuthorizationTokensForScopesParameters;
-      final token = params.request.promptIfUnauthorized ? prompted : silent;
-      return token == null
-          ? null
-          : ClientAuthorizationTokenData(accessToken: token);
-    });
+          final params =
+              invocation.positionalArguments.single
+                  as ClientAuthorizationTokensForScopesParameters;
+          final token = params.request.promptIfUnauthorized ? prompted : silent;
+          return token == null
+              ? null
+              : ClientAuthorizationTokenData(accessToken: token);
+        });
   }
 
   setUpAll(() async {
@@ -31,14 +32,16 @@ void main() {
     registerFallbackValue(const InitParameters());
     registerFallbackValue(const AuthenticateParameters());
     registerFallbackValue(const AttemptLightweightAuthenticationParameters());
-    registerFallbackValue(const ClientAuthorizationTokensForScopesParameters(
-      request: AuthorizationRequestDetails(
-        scopes: [],
-        userId: null,
-        email: null,
-        promptIfUnauthorized: false,
+    registerFallbackValue(
+      const ClientAuthorizationTokensForScopesParameters(
+        request: AuthorizationRequestDetails(
+          scopes: [],
+          userId: null,
+          email: null,
+          promptIfUnauthorized: false,
+        ),
       ),
-    ));
+    );
   });
 
   setUp(() {

@@ -29,12 +29,14 @@ class CustomAboutDialog extends StatelessWidget {
             color: Colors.lightBlue,
           ),
           children: [
-            const EmojiText(text: '''
+            const EmojiText(
+              text: '''
 Hello! 👋
 
 I hope you are enjoying Unit Bargain Hunter.
 If you find this app useful, please consider donating to support its development.
-'''),
+''',
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -50,11 +52,13 @@ If you find this app useful, please consider donating to support its development
                 ),
               ],
             ),
-            const EmojiText(text: '''
+            const EmojiText(
+              text: '''
 Every contribution is greatly appreciated, and allows me to continue creating. 💙
 
 This app is open source software. The source is available on GitHub.
-Available for: Linux, Windows, Android & Web.'''),
+Available for: Linux, Windows, Android & Web.''',
+            ),
             Spacers.verticalMedium,
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

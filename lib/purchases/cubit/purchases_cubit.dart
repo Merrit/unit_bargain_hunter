@@ -94,12 +94,14 @@ class PurchasesCubit extends Cubit<PurchasesState> {
 
     _restorePurchases();
 
-    emit(state.copyWith(
-      notFoundIds: productDetailsResponse.notFoundIDs,
-      products: productDetailsResponse.productDetails,
-      purchaseServiceIsAvailable: isAvailable,
-      queryProductError: productDetailsResponse.error?.message,
-    ));
+    emit(
+      state.copyWith(
+        notFoundIds: productDetailsResponse.notFoundIDs,
+        products: productDetailsResponse.productDetails,
+        purchaseServiceIsAvailable: isAvailable,
+        queryProductError: productDetailsResponse.error?.message,
+      ),
+    );
   }
 
   Future<void> _handlePurchaseUpdate(
@@ -153,8 +155,10 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   }
 
   Future<void> _checkForSavedProPurchase() async {
-    final savedProPurchaseId = await _storageService //
-        .getValue(kProUnlockId) as String?;
+    final savedProPurchaseId =
+        await _storageService //
+                .getValue(kProUnlockId)
+            as String?;
     if (savedProPurchaseId == null) return;
 
     // If the service is not available, we go by the saved value alone.
@@ -174,10 +178,11 @@ class PurchasesCubit extends Cubit<PurchasesState> {
       final platformAddition = _purchaseService!
           .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
       final response = await platformAddition.queryPastPurchases();
-      final bool savedIdMatchesServer = response //
-          .pastPurchases
-          .where((element) => element.purchaseID == savedPurchaseId)
-          .isNotEmpty;
+      final bool savedIdMatchesServer =
+          response //
+              .pastPurchases
+              .where((element) => element.purchaseID == savedPurchaseId)
+              .isNotEmpty;
       return savedIdMatchesServer;
     } else {
       return false;
@@ -187,9 +192,10 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   Future<void> purchasePro() async {
     await _purchaseService!.buyNonConsumable(
       purchaseParam: PurchaseParam(
-        productDetails: state //
-            .products
-            .singleWhere((element) => element.id == kProUnlockId),
+        productDetails:
+            state //
+                .products
+                .singleWhere((element) => element.id == kProUnlockId),
       ),
     );
   }

@@ -74,8 +74,10 @@ class StorageService {
     try {
       return await Hive.openBox(storageAreaName ?? _generalBox);
     } on Exception catch (e) {
-      log.e('Unable to access storage; is another app instance '
-          'already running? \n$e');
+      log.e(
+        'Unable to access storage; is another app instance '
+        'already running? \n$e',
+      );
       exit(1);
     }
   }

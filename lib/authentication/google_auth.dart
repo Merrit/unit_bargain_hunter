@@ -110,7 +110,7 @@ class GoogleAuth {
       // Only ask the user for access if they haven't granted it before.
       final authorization =
           await authorizationClient.authorizationForScopes(scopes) ??
-              await authorizationClient.authorizeScopes(scopes);
+          await authorizationClient.authorizeScopes(scopes);
 
       return authorization.authClient(scopes: scopes).credentials;
     } on GoogleSignInException catch (e) {
@@ -130,8 +130,8 @@ class GoogleAuth {
   static Future<AuthClient?> refreshAuthClient() async {
     try {
       await _initializeGoogleSignIn();
-      final account =
-          await GoogleSignIn.instance.attemptLightweightAuthentication();
+      final account = await GoogleSignIn.instance
+          .attemptLightweightAuthentication();
       final authorization = await account?.authorizationClient
           .authorizationForScopes(scopes);
 

@@ -17,11 +17,13 @@ void main() {
     // Mock the StorageService
     storageService = MockStorageService();
     when(() => storageService.getValue('lastSynced')).thenAnswer((_) async {});
-    when(() => storageService.saveValue(
-          key: any(named: 'key'),
-          value: any(named: 'value'),
-          storageArea: any(named: 'storageArea'),
-        )).thenAnswer((_) async => Future.value());
+    when(
+      () => storageService.saveValue(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+        storageArea: any(named: 'storageArea'),
+      ),
+    ).thenAnswer((_) async => Future.value());
 
     // Mock the SyncRepository
     syncRepository = MockSyncRepository();
@@ -38,8 +40,9 @@ void main() {
     });
 
     test('returns remote data if the local data is empty', () async {
-      when(() => syncRepository.download(fileName: kSyncDataFileName))
-          .thenAnswer((_) async {
+      when(
+        () => syncRepository.download(fileName: kSyncDataFileName),
+      ).thenAnswer((_) async {
         final lastSynced = DateTime.now().subtract(const Duration(hours: 2));
         final syncData = SyncData(
           lastSynced: lastSynced,
@@ -56,10 +59,12 @@ void main() {
     test('returns local data if the remote data is empty', () async {
       when(() => syncRepository.download(fileName: kSyncDataFileName))
           .thenAnswer((_) async => null);
-      when(() => syncRepository.upload(
-            fileName: any(named: 'fileName'),
-            data: any(named: 'data'),
-          )).thenAnswer((_) async => true);
+      when(
+        () => syncRepository.upload(
+          fileName: any(named: 'fileName'),
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer((_) async => true);
 
       final result = await syncService.syncSheets([Sheet(name: 'Sheet 1')]);
       expect(result.length, 1);
@@ -68,15 +73,17 @@ void main() {
 
     test('returns local data if the remote data is older', () async {
       // Storage service returns last sync time as 1 hour ago
-      when(() => storageService.getValue('lastSynced')).thenAnswer((_) async =>
-          DateTime.now()
-              .subtract(const Duration(hours: 1))
-              .toUtc()
-              .toIso8601String());
+      when(() => storageService.getValue('lastSynced')).thenAnswer(
+        (_) async => DateTime.now()
+            .subtract(const Duration(hours: 1))
+            .toUtc()
+            .toIso8601String(),
+      );
 
       // Remote returns data marked as synced 2 hours ago
-      when(() => syncRepository.download(fileName: kSyncDataFileName))
-          .thenAnswer((_) async {
+      when(
+        () => syncRepository.download(fileName: kSyncDataFileName),
+      ).thenAnswer((_) async {
         final lastSynced = DateTime.now().subtract(const Duration(hours: 2));
         final syncData = SyncData(
           lastSynced: lastSynced,
@@ -84,10 +91,12 @@ void main() {
         );
         return syncData.toBytes();
       });
-      when(() => syncRepository.upload(
-            fileName: any(named: 'fileName'),
-            data: any(named: 'data'),
-          )).thenAnswer((_) async => true);
+      when(
+        () => syncRepository.upload(
+          fileName: any(named: 'fileName'),
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer((_) async => true);
 
       final result = await syncService.syncSheets([Sheet(name: 'Sheet 2')]);
       expect(result.length, 1);
@@ -96,15 +105,17 @@ void main() {
 
     test('returns remote data if the local data is older', () async {
       // Storage service returns last sync time as 2 hours ago
-      when(() => storageService.getValue('lastSynced')).thenAnswer((_) async =>
-          DateTime.now()
-              .subtract(const Duration(hours: 2))
-              .toUtc()
-              .toIso8601String());
+      when(() => storageService.getValue('lastSynced')).thenAnswer(
+        (_) async => DateTime.now()
+            .subtract(const Duration(hours: 2))
+            .toUtc()
+            .toIso8601String(),
+      );
 
       // Remote returns data marked as synced 1 hour ago
-      when(() => syncRepository.download(fileName: kSyncDataFileName))
-          .thenAnswer((_) async {
+      when(
+        () => syncRepository.download(fileName: kSyncDataFileName),
+      ).thenAnswer((_) async {
         final lastSynced = DateTime.now().subtract(const Duration(hours: 1));
         final syncData = SyncData(
           lastSynced: lastSynced,
@@ -112,10 +123,12 @@ void main() {
         );
         return syncData.toBytes();
       });
-      when(() => syncRepository.upload(
-            fileName: any(named: 'fileName'),
-            data: any(named: 'data'),
-          )).thenAnswer((_) async => true);
+      when(
+        () => syncRepository.upload(
+          fileName: any(named: 'fileName'),
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer((_) async => true);
 
       final result = await syncService.syncSheets([Sheet(name: 'Sheet 2')]);
       expect(result.length, 1);
@@ -156,10 +169,11 @@ void main() {
       });
 
       test('returns true if the data is the same', () {
-        final syncTime = DateTime //
+        final syncTime =
+            DateTime //
                 .now()
-            .subtract(const Duration(hours: 1))
-            .toUtc();
+                .subtract(const Duration(hours: 1))
+                .toUtc();
         final localSyncData = SyncData(
           lastSynced: syncTime,
           sheets: [Sheet(name: 'Sheet 1')],

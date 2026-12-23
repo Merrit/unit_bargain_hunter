@@ -30,9 +30,9 @@ class Sheet extends Equatable {
     this.name = 'Unnamed Sheet',
     this.compareBy = const Weight(),
     String? subtitle,
-  })  : items = items ?? _defaultItems(),
-        uuid = uuid ?? const Uuid().v1(),
-        subtitle = (subtitle == '') ? null : subtitle;
+  }) : items = items ?? _defaultItems(),
+       uuid = uuid ?? const Uuid().v1(),
+       subtitle = (subtitle == '') ? null : subtitle;
 
   /// The [Item] objects included by default in a new sheet.
   static List<Item> _defaultItems() {
@@ -74,11 +74,13 @@ class Sheet extends Equatable {
 
   Sheet addItem() {
     final updatedItems = List<Item>.from(items)
-      ..add(Item(
-        price: 0.00,
-        quantity: 0.00,
-        unit: compareBy.baseUnit,
-      ));
+      ..add(
+        Item(
+          price: 0.00,
+          quantity: 0.00,
+          unit: compareBy.baseUnit,
+        ),
+      );
 
     return copyWith(items: updatedItems);
   }
@@ -91,13 +93,15 @@ class Sheet extends Equatable {
   }
 
   Sheet updateItem(Item item) {
-    final originalItem = items //
-        .where((element) => element.uuid == item.uuid)
-        .first;
+    final originalItem =
+        items //
+            .where((element) => element.uuid == item.uuid)
+            .first;
     final index = items.indexOf(originalItem);
 
-    final updatedItems = List<Item>.from(items) //
-      ..[index] = item;
+    final updatedItems =
+        List<Item>.from(items) //
+          ..[index] = item;
 
     return copyWith(items: updatedItems);
   }

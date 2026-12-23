@@ -13,10 +13,10 @@ class AuthenticationState extends Equatable {
 
   @override
   List<Object?> get props => [
-        accessCredentials,
-        signedIn,
-        waitingForUserToSignIn,
-      ];
+    accessCredentials,
+    signedIn,
+    waitingForUserToSignIn,
+  ];
 
   AuthenticationState copyWith({
     AccessCredentials? accessCredentials,

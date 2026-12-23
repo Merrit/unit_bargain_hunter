@@ -80,11 +80,13 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         return SignInResult.failed;
       }
 
-      emit(state.copyWith(
-        accessCredentials: accessCredentials,
-        signedIn: true,
-        waitingForUserToSignIn: false,
-      ));
+      emit(
+        state.copyWith(
+          accessCredentials: accessCredentials,
+          signedIn: true,
+          waitingForUserToSignIn: false,
+        ),
+      );
       return SignInResult.success;
     } catch (e, s) {
       log.w('Unable to sign in', error: e, stackTrace: s);
@@ -119,9 +121,11 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
     await _googleAuth.signOut();
     await _storageService.deleteValue('accessCredentials');
 
-    emit(state.copyWith(
-      accessCredentials: null,
-      signedIn: false,
-    ));
+    emit(
+      state.copyWith(
+        accessCredentials: null,
+        signedIn: false,
+      ),
+    );
   }
 }

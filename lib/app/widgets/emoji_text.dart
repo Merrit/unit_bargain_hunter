@@ -24,7 +24,8 @@ class EmojiText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final emojiTextStyle = textStyle?.copyWith(fontFamily: 'Emoji') ??
+    final emojiTextStyle =
+        textStyle?.copyWith(fontFamily: 'Emoji') ??
         const TextStyle(fontFamily: 'Emoji');
     final List<TextSpan> children = [];
     final Runes runes = text.runes;
