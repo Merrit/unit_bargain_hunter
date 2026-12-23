@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -28,21 +27,17 @@ abstract class GoogleAuthIds {
       '489801959946-jhunhbd9fogdu0qnh6lh2vse1cg87voo.apps.googleusercontent.com';
   static final ClientId androidClientId = ClientId(androidClientIdString);
 
+  /// Used on Android, which requires the ID of a web client to sign in.
   static const String webClientId =
       '489801959946-smgnr4n23vt0ab658jdbf8q1pfefht23.apps.googleusercontent.com';
-  static const String webClientSecret = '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';
 
   static ClientId get clientId {
-    if (kIsWeb) {
-      return ClientId(webClientId, webClientSecret);
-    }
-
-    switch (Platform.operatingSystem) {
-      case 'linux':
-      case 'macos':
-      case 'windows':
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
         return desktopClientId;
-      case 'android':
+      case TargetPlatform.android:
         return androidClientId;
       default:
         return ClientId('', '');
@@ -53,11 +48,39 @@ abstract class GoogleAuthIds {
 class GoogleAuth {
   static final scopes = [DriveApi.driveFileScope];
 
+  /// Whether signing in is supported on this platform.
+  bool get isSupported => !kIsWeb;
+
+  static Future<void>? _googleSignInInitialization;
+
+  /// Initializes the `google_sign_in` package, which must happen only once.
+  static Future<void> _initializeGoogleSignIn() async {
+    final initialization = _googleSignInInitialization ??= GoogleSignIn.instance
+        .initialize(serverClientId: GoogleAuthIds.webClientId);
+
+    try {
+      await initialization;
+    } catch (_) {
+      // Allow trying again.
+      _googleSignInInitialization = null;
+      rethrow;
+    }
+  }
+
+  /// Interactively sign in.
+  ///
+  /// Returns null if the user canceled. Throws if signing in failed.
   Future<AccessCredentials?> signin() async {
-    if (kIsWeb || Platform.isAndroid || Platform.isIOS) {
-      return await _googleSignInAuth();
-    } else {
-      return await _googleApisAuth();
+    if (!isSupported) {
+      throw UnsupportedError('Signing in is not supported on this platform.');
+    }
+
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+      case TargetPlatform.iOS:
+        return await _googleSignInAuth();
+      default:
+        return await _googleApisAuth();
     }
   }
 
@@ -66,81 +89,57 @@ class GoogleAuth {
   /// Supports all platforms, but is not as stable or nice to use as the
   /// `google_sign_in` package.
   Future<AccessCredentials?> _googleApisAuth() async {
-    AutoRefreshingAuthClient? client;
-    try {
-      client = await clientViaUserConsent(
-        GoogleAuthIds.clientId,
-        scopes,
-        launchAuthUrl,
-      );
-    } catch (e) {
-      log.w('Unable to sign in: $e');
-    }
-
-    return client?.credentials;
-  }
-
-  /// Authenticates via the `google_sign_in` package.
-  ///
-  /// Supports Android, iOS & Web.
-  Future<AccessCredentials?> _googleSignInAuth() async {
-    final GoogleSignIn googleSignIn = GoogleSignIn.instance;
-    
-    await googleSignIn.initialize();
-
-    GoogleSignInAccount account;
-    try {
-      account = await googleSignIn.authenticate();
-    } on PlatformException catch (e) {
-      log.w('Failed to sign in with google_sign_in', error: e);
-      return null;
-    }
-
-    final GoogleSignInClientAuthorization? authorization;
-    try {
-      authorization =
-          await account.authorizationClient.authorizationForScopes(scopes);
-    } catch (e) {
-      log.w('Unable to get authorization: $e');
-      return null;
-    }
-
-    if (authorization == null) return null;
-
-    final AuthClient client;
-    try {
-      client = authorization.authClient(scopes: scopes);
-    } catch (e) {
-      log.w('Unable to get AuthClient: $e');
-      return null;
-    }
+    final AutoRefreshingAuthClient client = await clientViaUserConsent(
+      GoogleAuthIds.clientId,
+      scopes,
+      launchAuthUrl,
+    );
 
     return client.credentials;
   }
 
+  /// Authenticates via the `google_sign_in` package.
+  ///
+  /// Used on Android & iOS.
+  Future<AccessCredentials?> _googleSignInAuth() async {
+    try {
+      await _initializeGoogleSignIn();
+      final account = await GoogleSignIn.instance.authenticate();
+      final authorizationClient = account.authorizationClient;
+
+      // Only ask the user for access if they haven't granted it before.
+      final authorization =
+          await authorizationClient.authorizationForScopes(scopes) ??
+              await authorizationClient.authorizeScopes(scopes);
+
+      return authorization.authClient(scopes: scopes).credentials;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        log.i('Sign in was canceled.');
+        return null;
+      }
+
+      rethrow;
+    }
+  }
+
   /// google_sign_in doesn't provide us with a refresh token, so this is a
   /// workaround to refresh authentication for platforms that use google_sign_in
+  ///
+  /// Never prompts the user. Returns null if they need to sign in again.
   static Future<AuthClient?> refreshAuthClient() async {
-    final GoogleSignIn googleSignIn = GoogleSignIn.instance;
-    await googleSignIn.initialize();
-    
-    final GoogleSignInAccount? googleSignInAccount =
-        await googleSignIn.attemptLightweightAuthentication();
+    try {
+      await _initializeGoogleSignIn();
+      final account =
+          await GoogleSignIn.instance.attemptLightweightAuthentication();
+      final authorization = await account?.authorizationClient
+          .authorizationForScopes(scopes);
 
-    if (googleSignInAccount == null) {
-      await GoogleAuth().signin();
+      return authorization?.authClient(scopes: scopes);
+    } on GoogleSignInException catch (e) {
+      log.w('Unable to refresh authentication', error: e);
       return null;
     }
-
-    final GoogleSignInClientAuthorization? authorization =
-        await googleSignInAccount.authorizationClient
-            .authorizationForScopes(scopes);
-    
-    if (authorization == null) return null;
-
-    final AuthClient client = authorization.authClient(scopes: scopes);
-
-    return client;
   }
 
   Future<bool> launchAuthUrl(String url) async {
@@ -191,9 +190,12 @@ class GoogleAuth {
     // Specific signout only seems needed for the google_sign_in package.
     if (defaultTargetPlatform != TargetPlatform.android) return;
 
-    final GoogleSignIn googleSignIn = GoogleSignIn.instance;
-
-    await googleSignIn.disconnect();
+    try {
+      await _initializeGoogleSignIn();
+      await GoogleSignIn.instance.disconnect();
+    } on GoogleSignInException catch (e) {
+      log.w('Unable to disconnect the Google account', error: e);
+    }
   }
 }
 

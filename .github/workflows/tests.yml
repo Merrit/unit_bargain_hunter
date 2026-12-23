@@ -14,23 +14,25 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
 
       - name: Get Linux dependencies
         if: runner.os == 'Linux'
         shell: bash
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y wmctrl xdotool
+          # The GTK, X11 and Xi packages are required for window_manager
+          sudo apt-get install -y wmctrl xdotool libgtk-3-dev libx11-dev libxi-dev
 
       - name: Setup
         run: |
-          flutter upgrade
           flutter pub get
 
       - name: Run code generation
-        run: flutter pub run build_runner build --delete-conflicting-outputs
+        run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Run tests
         run: flutter test

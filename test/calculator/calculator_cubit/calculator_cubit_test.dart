@@ -154,6 +154,67 @@ Future<void> main() async {
       expect(cubit.state.sheets.contains(newSheet), false);
     });
 
+    test('loads sheets stored as either JSON or a Map', () async {
+      final sheets = [
+        Sheet(name: 'Oats', index: 0),
+        Sheet(name: 'Rice', index: 1, compareBy: Unit.item),
+      ];
+      when(() => storageService.getStorageAreaValues('sheets')).thenAnswer(
+        (_) async => [
+          sheets[0].toJson(),
+          // Storage returns maps without types for their contents.
+          <dynamic, dynamic>{
+            ...sheets[1].toMap(),
+            'items': [
+              for (final item in sheets[1].items)
+                <dynamic, dynamic>{...item.toMap()},
+            ],
+          },
+        ],
+      );
+
+      cubit = await CalculatorCubit.initialize(
+        appCubit,
+        authCubit,
+        _purchasesCubit,
+        storageService,
+      );
+      expect(cubit.state.sheets, sheets);
+    });
+
+    group('reordering', () {
+      late List<String> uuids;
+
+      setUp(() async {
+        when(() => _purchasesCubit.state).thenReturn(
+          const PurchasesState.initial(),
+        );
+        await cubit.addSheet();
+        await cubit.addSheet();
+        uuids = cubit.state.sheets.map((e) => e.uuid).toList();
+      });
+
+      void expectOrder(List<String> expected) {
+        expect(cubit.state.sheets.map((e) => e.uuid), expected);
+        expect(cubit.state.sheets.map((e) => e.index), [0, 1, 2]);
+      }
+
+      test('down puts the sheet at the new index', () async {
+        await cubit.reorderSheets(0, 1);
+        expectOrder([uuids[1], uuids[0], uuids[2]]);
+      });
+
+      test('down to the end works', () async {
+        await cubit.reorderSheets(0, 2);
+        expectOrder([uuids[1], uuids[2], uuids[0]]);
+      });
+
+      test('up puts the sheet at the new index', () async {
+        await cubit.reorderSheets(2, 0);
+        expectOrder([uuids[2], uuids[0], uuids[1]]);
+      });
+    });
+
     test('sheets without index return correctly', () {
       List<Sheet> sheets = [
         Sheet(name: 'Oats'),

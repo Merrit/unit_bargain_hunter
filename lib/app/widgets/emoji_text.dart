@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Given a string containing emojis, builds a RichText widget where the
 /// emojis are separate `TextSpan`s that will display emoji correctly.

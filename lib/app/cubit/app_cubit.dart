@@ -20,11 +20,9 @@ class AppCubit extends Cubit<AppState> {
   final UpdateService _updateService;
 
   AppCubit({
-    required ReleaseNotesService releaseNotesService,
-    required UpdateService updateService,
-  })  : _updateService = updateService,
-        _releaseNotesService = releaseNotesService,
-        super(AppState.initial()) {
+    required this._releaseNotesService,
+    required this._updateService,
+  })  : super(AppState.initial()) {
     _init();
   }
 

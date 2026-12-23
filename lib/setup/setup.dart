@@ -1,5 +1,5 @@
 import 'setup_stub.dart'
-    if (dart.library.html) 'setup_web.dart'
+    if (dart.library.js_interop) 'setup_web.dart'
     if (dart.library.io) 'setup_other.dart';
 
 // Conditional imports for web and other platforms.

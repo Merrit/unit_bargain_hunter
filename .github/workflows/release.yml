@@ -39,22 +39,25 @@ jobs:
     name: "Release"
     needs: [call-build-linux, call-build-windows, call-build-android]
     runs-on: "ubuntu-latest"
+    permissions:
+      contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
 
       - name: Create Draft Release & Upload artifacts
-        uses: marvinpinto/action-automatic-releases@v1.2.1
+        uses: softprops/action-gh-release@v3
         with:
-          repo_token: "${{ secrets.GITHUB_TOKEN }}"
           draft: true
           prerelease: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
-            ${{ github.workspace }}/artifacts/linux-artifacts/*
-            ${{ github.workspace }}/artifacts/windows-artifacts/*
-            ${{ github.workspace }}/artifacts/android-artifacts/*
+            artifacts/linux-artifacts/*
+            artifacts/windows-artifacts/*
+            artifacts/android-artifacts/*
