@@ -31,9 +31,9 @@ void main() {
   late MockStorageService storageService;
 
   Future<AuthenticationCubit> createCubit() => AuthenticationCubit.initialize(
-        googleAuth: googleAuth,
-        storageService: storageService,
-      );
+    googleAuth: googleAuth,
+    storageService: storageService,
+  );
 
   setUpAll(() => LoggingManager.initialize(verbose: false));
 
@@ -46,10 +46,12 @@ void main() {
     storageService = MockStorageService();
     when(() => storageService.getValue(any())).thenAnswer((_) async => null);
     when(() => storageService.deleteValue(any())).thenAnswer((_) async {});
-    when(() => storageService.saveValue(
-          key: any(named: 'key'),
-          value: any(named: 'value'),
-        )).thenAnswer((_) async {});
+    when(
+      () => storageService.saveValue(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((_) async {});
   });
 
   group('AuthenticationCubit:', () {
@@ -70,17 +72,21 @@ void main() {
 
       expect(await cubit.signIn(), SignInResult.success);
       await states;
-      verify(() => storageService.saveValue(
-            key: 'accessCredentials',
-            value: jsonEncode(credentials.toJson()),
-          )).called(1);
+      verify(
+        () => storageService.saveValue(
+          key: 'accessCredentials',
+          value: jsonEncode(credentials.toJson()),
+        ),
+      ).called(1);
     });
 
     test('canceled sign in stops waiting', () async {
       when(() => googleAuth.signin()).thenAnswer((_) async => null);
       final cubit = await createCubit();
-      final states =
-          expectLater(cubit.stream, emitsInOrder([waiting, signedOut]));
+      final states = expectLater(
+        cubit.stream,
+        emitsInOrder([waiting, signedOut]),
+      );
 
       expect(await cubit.signIn(), SignInResult.canceled);
       await states;
@@ -89,8 +95,10 @@ void main() {
     test('failed sign in stops waiting', () async {
       when(() => googleAuth.signin()).thenThrow(Exception('nope'));
       final cubit = await createCubit();
-      final states =
-          expectLater(cubit.stream, emitsInOrder([waiting, signedOut]));
+      final states = expectLater(
+        cubit.stream,
+        emitsInOrder([waiting, signedOut]),
+      );
 
       expect(await cubit.signIn(), SignInResult.failed);
       await states;

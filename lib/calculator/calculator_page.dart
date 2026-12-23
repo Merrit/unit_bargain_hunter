@@ -154,14 +154,15 @@ class _ExtraActionsDropdown extends StatelessWidget {
           ],
           builder: (context, controller, child) {
             return IconButton(
-                icon: const Icon(Icons.more_vert),
-                onPressed: () {
-                  if (controller.isOpen) {
-                    controller.close();
-                  } else {
-                    controller.open();
-                  }
-                });
+              icon: const Icon(Icons.more_vert),
+              onPressed: () {
+                if (controller.isOpen) {
+                  controller.close();
+                } else {
+                  controller.open();
+                }
+              },
+            );
           },
         );
       },
@@ -213,9 +214,10 @@ class _CalculatorViewState extends State<CalculatorView> {
           controller: multiSplitViewController,
           onDividerDragUpdate: (int dividerIndex) {
             if (defaultTargetPlatform != TargetPlatform.android) {
-              final navigationAreaRatio = multiSplitViewController //
-                  .getArea(0)
-                  .flex;
+              final navigationAreaRatio =
+                  multiSplitViewController //
+                      .getArea(0)
+                      .flex;
 
               if (navigationAreaRatio == null) return;
 

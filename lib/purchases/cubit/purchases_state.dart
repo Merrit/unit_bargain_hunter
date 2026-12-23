@@ -31,15 +31,15 @@ class PurchasesState extends Equatable {
   });
 
   const PurchasesState.initial()
-      : purchaseServiceIsAvailable = false,
-        installedFromPlayStore = false,
-        notFoundIds = const [],
-        products = const [],
-        purchases = const [],
-        queryProductError = null,
-        purchaseError = null,
-        purchasePending = false,
-        proPurchased = false;
+    : purchaseServiceIsAvailable = false,
+      installedFromPlayStore = false,
+      notFoundIds = const [],
+      products = const [],
+      purchases = const [],
+      queryProductError = null,
+      purchaseError = null,
+      purchasePending = false,
+      proPurchased = false;
 
   PurchasesState copyWith({
     bool? purchaseServiceIsAvailable,

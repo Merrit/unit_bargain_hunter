@@ -52,13 +52,15 @@ class _SheetTileState extends State<SheetTile> {
         builder: (context, state) {
           final int index = state.sheets.indexOf(sheet);
           final bool isActiveSheet = (sheet == state.activeSheet);
-          final bool proPurchased = context //
-              .watch<PurchasesCubit>()
-              .state
-              .proPurchased;
+          final bool proPurchased =
+              context //
+                  .watch<PurchasesCubit>()
+                  .state
+                  .proPurchased;
           final bool proFeaturesDisabled = !proPurchased && (index > 4);
 
-          final Widget? subtitle = (sheet.subtitle != null) //
+          final Widget? subtitle =
+              (sheet.subtitle != null) //
               ? Text(sheet.subtitle!)
               : null;
 

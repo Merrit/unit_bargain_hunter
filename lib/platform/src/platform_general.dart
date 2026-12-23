@@ -1,4 +1,5 @@
 import 'dart:io' as io;
+
 import 'platform.dart';
 
 PlatformType getPlatform() => PlatformGeneral().runningPlatform;

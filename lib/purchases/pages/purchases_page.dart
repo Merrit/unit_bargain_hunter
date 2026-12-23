@@ -48,11 +48,12 @@ class PurchasesPage extends StatelessWidget {
                           icon: const Icon(Icons.close),
                           onPressed: () => Navigator.pop(context),
                         ),
-                      )
+                      ),
                     ],
                   ),
                   const SizedBox(height: 50),
-                  const MarkdownBody(data: '''
+                  const MarkdownBody(
+                    data: '''
 ### The free version of Unit Bargain Hunter for Android allows creating up to 5 sheets.
 
 ### Unlock unlimited sheets so you can track all your products and save even more money. 💵 🎉
@@ -60,7 +61,8 @@ class PurchasesPage extends StatelessWidget {
 The Pro version also enables the following features:
 
 - Sync your data across all your devices (EXPERIMENTAL)
-'''),
+''',
+                  ),
                   const SizedBox(height: 50),
                   InkWell(
                     onTap: () => context.read<PurchasesCubit>().purchasePro(),

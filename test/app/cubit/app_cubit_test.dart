@@ -32,9 +32,12 @@ void main() {
     when(() => storageService.getValue(any())).thenAnswer(
       (_) => Future.value(null),
     );
-    when(() => storageService.saveValue(
+    when(
+      () => storageService.saveValue(
         key: any(named: 'key'),
-        value: any(named: 'value'))).thenAnswer((_) => Future.value(null));
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((_) => Future.value(null));
 
     // Mock the UpdateService.
     when(() => updateService.getVersionInfo()).thenAnswer(
@@ -152,16 +155,17 @@ void main() {
             .thenAnswer((_) => Future.value(null));
         when(() => storageService.getValue('lastReleaseNotesVersionShown'))
             .thenAnswer((_) => Future.value(null));
-        when(() => releaseNotesService.getReleaseNotes('v1.0.0'))
-            .thenAnswer((_) => Future.value(
-                  const ReleaseNotes(
-                    version: '1.0.0',
-                    date: '2023-01-31T20:36:20Z',
-                    notes: 'Release notes',
-                    fullChangeLogUrl:
-                        'https://github.com/owner/repo/releases/tag/v1.0.0',
-                  ),
-                ));
+        when(() => releaseNotesService.getReleaseNotes('v1.0.0')).thenAnswer(
+          (_) => Future.value(
+            const ReleaseNotes(
+              version: '1.0.0',
+              date: '2023-01-31T20:36:20Z',
+              notes: 'Release notes',
+              fullChangeLogUrl:
+                  'https://github.com/owner/repo/releases/tag/v1.0.0',
+            ),
+          ),
+        );
         return AppCubit(
           releaseNotesService: releaseNotesService,
           updateService: updateService,
@@ -195,16 +199,17 @@ void main() {
         when(() => storageService.getValue('lastReleaseNotesVersionShown'))
             .thenAnswer((_) => Future.value(null));
 
-        when(() => releaseNotesService.getReleaseNotes('v1.0.0'))
-            .thenAnswer((_) => Future.value(
-                  const ReleaseNotes(
-                    version: '1.0.0',
-                    date: '2023-01-31T20:36:20Z',
-                    notes: 'Release notes',
-                    fullChangeLogUrl:
-                        'https://github.com/owner/repo/releases/tag/v1.0.0',
-                  ),
-                ));
+        when(() => releaseNotesService.getReleaseNotes('v1.0.0')).thenAnswer(
+          (_) => Future.value(
+            const ReleaseNotes(
+              version: '1.0.0',
+              date: '2023-01-31T20:36:20Z',
+              notes: 'Release notes',
+              fullChangeLogUrl:
+                  'https://github.com/owner/repo/releases/tag/v1.0.0',
+            ),
+          ),
+        );
         return AppCubit(
           releaseNotesService: releaseNotesService,
           updateService: updateService,
@@ -254,16 +259,17 @@ void main() {
         // last shown version is 1.4.0
         when(() => storageService.getValue('lastReleaseNotesVersionShown'))
             .thenAnswer((_) => Future.value('1.4.0'));
-        when(() => releaseNotesService.getReleaseNotes('v1.4.1'))
-            .thenAnswer((_) => Future.value(
-                  const ReleaseNotes(
-                    version: '1.4.1',
-                    date: '2023-01-31T20:36:20Z',
-                    notes: 'Release notes',
-                    fullChangeLogUrl:
-                        'https://github.com/owner/repo/releases/tag/v1.4.1',
-                  ),
-                ));
+        when(() => releaseNotesService.getReleaseNotes('v1.4.1')).thenAnswer(
+          (_) => Future.value(
+            const ReleaseNotes(
+              version: '1.4.1',
+              date: '2023-01-31T20:36:20Z',
+              notes: 'Release notes',
+              fullChangeLogUrl:
+                  'https://github.com/owner/repo/releases/tag/v1.4.1',
+            ),
+          ),
+        );
         return AppCubit(
           releaseNotesService: releaseNotesService,
           updateService: updateService,

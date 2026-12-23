@@ -150,8 +150,9 @@ class _ThemeTile extends StatelessWidget {
           title: const Text('Dark mode'),
           secondary: const Icon(Icons.brightness_4),
           onChanged: (bool value) {
-            settingsCubit
-                .updateThemeMode(value ? ThemeMode.dark : ThemeMode.light);
+            settingsCubit.updateThemeMode(
+              value ? ThemeMode.dark : ThemeMode.light,
+            );
           },
         );
       },
@@ -258,7 +259,7 @@ class _UnitFilterSettingsState extends State<_UnitFilterSettings> {
                 },
               );
             },
-          )
+          ),
         ];
 
         return SingleChildScrollView(
@@ -466,7 +467,8 @@ class _EnableSyncTile extends StatelessWidget {
   void showSigningInDialog(BuildContext context) {
     final authCubit = context.read<AuthenticationCubit>();
 
-    final bool isMobile = defaultTargetPlatform == TargetPlatform.iOS ||
+    final bool isMobile =
+        defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.android;
 
     final String instructions = isMobile

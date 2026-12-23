@@ -83,9 +83,12 @@ void main() {
     StorageService.instance = storageService;
     when(() => storageService.getValue('lastSynced'))
         .thenAnswer((_) async => null);
-    when(() => storageService.saveValue(
+    when(
+      () => storageService.saveValue(
         key: 'lastSynced',
-        value: any(named: 'value'))).thenAnswer((_) async {});
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((_) async {});
 
     // Mock the auth client.
     when(() => authClient.close()).thenAnswer((_) async {});
@@ -126,12 +129,14 @@ void main() {
       );
       return File.fromJson(jsonDecode(response.body));
     });
-    when(() => filesResource.update(
-          any(),
-          any(),
-          uploadOptions: any(named: 'uploadOptions'),
-          uploadMedia: any(named: 'uploadMedia'),
-        )).thenAnswer((_) async {
+    when(
+      () => filesResource.update(
+        any(),
+        any(),
+        uploadOptions: any(named: 'uploadOptions'),
+        uploadMedia: any(named: 'uploadMedia'),
+      ),
+    ).thenAnswer((_) async {
       final response = Response(
         jsonEncode({
           'id': 'abc123',
@@ -141,8 +146,12 @@ void main() {
       );
       return File.fromJson(jsonDecode(response.body));
     });
-    when(() => filesResource.get(any(),
-        downloadOptions: any(named: 'downloadOptions'))).thenAnswer((_) async {
+    when(
+      () => filesResource.get(
+        any(),
+        downloadOptions: any(named: 'downloadOptions'),
+      ),
+    ).thenAnswer((_) async {
       return media;
     });
   });

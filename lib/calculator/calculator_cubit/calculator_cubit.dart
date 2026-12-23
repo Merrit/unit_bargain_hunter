@@ -232,8 +232,9 @@ class CalculatorCubit extends Cubit<CalculatorState> {
   Future<void> updateActiveSheet(Sheet sheet) async {
     assert(state.activeSheet != null);
     final activeSheetIndex = state.sheets.indexOf(state.activeSheet!);
-    final sheets = List<Sheet>.from(state.sheets) //
-      ..[activeSheetIndex] = sheet;
+    final sheets =
+        List<Sheet>.from(state.sheets) //
+          ..[activeSheetIndex] = sheet;
     emit(state.copyWith(sheets: sheets, activeSheet: sheet));
     await _saveSheet(sheet);
   }
@@ -254,18 +255,22 @@ class CalculatorCubit extends Cubit<CalculatorState> {
   }
 
   Future<void> removeSheet(Sheet sheet) async {
-    List<Sheet> sheets = List<Sheet>.from(state.sheets) //
-      ..remove(sheet);
+    List<Sheet> sheets =
+        List<Sheet>.from(state.sheets) //
+          ..remove(sheet);
     sheets = putSheetsInOrder(sheets);
-    final Sheet? activeSheet = (sheet == state.activeSheet) //
+    final Sheet? activeSheet =
+        (sheet == state.activeSheet) //
         ? sheets.firstOrNull
         : null;
-    emit(state.copyWith(
-      sheets: sheets,
-      activeSheet: activeSheet,
-      activeSheetId: activeSheet?.uuid,
-      result: state.result,
-    ));
+    emit(
+      state.copyWith(
+        sheets: sheets,
+        activeSheet: activeSheet,
+        activeSheetId: activeSheet?.uuid,
+        result: state.result,
+      ),
+    );
     await _storageService.deleteValue(sheet.uuid, storageArea: 'sheets');
     await _saveAllSheets();
   }
@@ -293,10 +298,12 @@ class CalculatorCubit extends Cubit<CalculatorState> {
     }
     // sheets = putSheetsInOrder(sheets);
     final activeSheetId = state.activeSheet?.uuid;
-    emit(state.copyWith(
-      sheets: sheets,
-      activeSheet: sheets.singleWhere((e) => e.uuid == activeSheetId),
-    ));
+    emit(
+      state.copyWith(
+        sheets: sheets,
+        activeSheet: sheets.singleWhere((e) => e.uuid == activeSheetId),
+      ),
+    );
     await _saveAllSheets();
   }
 
