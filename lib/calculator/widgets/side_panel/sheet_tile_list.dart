@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../calculator_cubit/calculator_cubit.dart';
@@ -23,7 +23,7 @@ class _SheetTileListState extends State<SheetTileList> {
         builder: (context, state) {
           return ReorderableListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 5),
-            onReorder: (int oldIndex, int newIndex) {
+            onReorderItem: (int oldIndex, int newIndex) {
               calcCubit.reorderSheets(oldIndex, newIndex);
             },
             buildDefaultDragHandles: false,

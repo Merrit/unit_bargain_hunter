@@ -4,11 +4,15 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:googleapis_auth/googleapis_auth.dart';
 
+import '../../logs/logs.dart';
 import '../../storage/storage_service.dart';
 import '../../sync/sync.dart';
 import '../google_auth.dart';
 
 part 'authentication_state.dart';
+
+/// The outcome of the user trying to sign in.
+enum SignInResult { success, canceled, failed }
 
 class AuthenticationCubit extends Cubit<AuthenticationState> {
   final GoogleAuth _googleAuth;
@@ -29,10 +33,11 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
     );
 
     AccessCredentials? credentials;
-    if (savedCredentials != null) {
-      credentials = AccessCredentials.fromJson(jsonDecode(savedCredentials));
+    if (savedCredentials != null && googleAuth.isSupported) {
       final authClient = await googleAuth.getAuthClient();
+      // Without a client the user has to sign in again before we can sync.
       if (authClient != null) {
+        credentials = AccessCredentials.fromJson(jsonDecode(savedCredentials));
         final syncRepository = await SyncRepository.initialize(authClient);
         await SyncService.initialize(
           storageService: storageService,
@@ -52,26 +57,40 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
     );
   }
 
-  Future<bool> signIn() async {
+  Future<SignInResult> signIn() async {
     assert(!state.signedIn);
 
     emit(state.copyWith(waitingForUserToSignIn: true));
 
-    final accessCredentials = await _googleAuth.signin();
-    if (accessCredentials == null) return false;
+    try {
+      final accessCredentials = await _googleAuth.signin();
+      if (accessCredentials == null) {
+        emit(state.copyWith(waitingForUserToSignIn: false));
+        return SignInResult.canceled;
+      }
 
-    emit(state.copyWith(
-      accessCredentials: accessCredentials,
-      signedIn: true,
-      waitingForUserToSignIn: false,
-    ));
+      await _storageService.saveValue(
+        key: 'accessCredentials',
+        value: jsonEncode(accessCredentials.toJson()),
+      );
 
-    await _storageService.saveValue(
-      key: 'accessCredentials',
-      value: jsonEncode(accessCredentials.toJson()),
-    );
+      if (!await _initSyncService()) {
+        await _storageService.deleteValue('accessCredentials');
+        emit(state.copyWith(waitingForUserToSignIn: false));
+        return SignInResult.failed;
+      }
 
-    return await _initSyncService();
+      emit(state.copyWith(
+        accessCredentials: accessCredentials,
+        signedIn: true,
+        waitingForUserToSignIn: false,
+      ));
+      return SignInResult.success;
+    } catch (e, s) {
+      log.w('Unable to sign in', error: e, stackTrace: s);
+      emit(state.copyWith(waitingForUserToSignIn: false));
+      return SignInResult.failed;
+    }
   }
 
   /// Initialize the sync service once the user has signed in.

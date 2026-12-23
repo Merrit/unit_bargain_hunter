@@ -34,8 +34,10 @@ abstract class Unit extends Equatable {
   // Item-based unit.
   static Unit get item => const ItemUnit();
 
+  /// The type is the only thing that sets units apart, and `Equatable` doesn't
+  /// compare it by itself.
   @override
-  List<Object> get props => [];
+  List<Object> get props => [runtimeType];
 
   /// Accepts a String version, obtained via eg `Kilogram.toString()`.
   ///

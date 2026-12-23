@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:collection/collection.dart';
@@ -46,7 +47,10 @@ class CalculatorCubit extends Cubit<CalculatorState> {
     if (storedSheets.isEmpty) {
       sheets = [Sheet()];
     } else {
-      sheets = storedSheets.map((e) => Sheet.fromJson(e)).toList();
+      // Sheets are saved as JSON, but some have been found stored as a `Map`.
+      sheets = storedSheets
+          .map((e) => Sheet.fromJson(e is String ? e : jsonEncode(e)))
+          .toList();
     }
 
     sheets = putSheetsInOrder(sheets);
@@ -278,8 +282,9 @@ class CalculatorCubit extends Cubit<CalculatorState> {
   }
 
   /// Called when the user is reordering the list of sheets.
+  ///
+  /// [newIndex] is the sheet's final position in the reordered list.
   Future<void> reorderSheets(int oldIndex, int newIndex) async {
-    if (oldIndex < newIndex) newIndex -= 1;
     final List<Sheet> sheets = List<Sheet>.from(state.sheets)
       ..removeAt(oldIndex)
       ..insert(newIndex, state.sheets[oldIndex]);

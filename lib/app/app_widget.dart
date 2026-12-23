@@ -1,15 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../calculator/calculator_cubit/calculator_cubit.dart';
 import '../calculator/calculator_page.dart';
-import '../logs/logs.dart';
 import '../purchases/pages/purchase_successful_page.dart';
 import '../purchases/pages/purchases_page.dart';
 import '../settings/settings.dart';
 import '../shortcuts/app_shortcuts.dart';
 import '../src/generated/i18n/app_localizations.dart';
+import '../window/window.dart';
 
 export 'cubit/app_cubit.dart';
 
@@ -20,41 +19,11 @@ class AppWidget extends StatefulWidget {
   State<AppWidget> createState() => _AppWidgetState();
 }
 
-class _AppWidgetState extends State<AppWidget> with WindowListener {
+class _AppWidgetState extends State<AppWidget> {
   @override
   void initState() {
     super.initState();
-    WindowManager.instance.addListener(this);
-  }
-
-  @override
-  void dispose() {
-    WindowManager.instance.removeListener(this);
-    super.dispose();
-  }
-
-  /// Whether the application is currently exiting.
-  ///
-  /// This is used to prevent the application from running the exit logic
-  /// multiple times while the window is closing.
-  bool _exitingApp = false;
-
-  /// Called when the window is closed.
-  ///
-  /// This is only called on desktop platforms.
-  ///
-  /// On desktop platforms, the window is hidden and the data is synced
-  /// before the application is exited.
-  @override
-  Future<void> onWindowClose() async {
-    if (_exitingApp) return;
-    _exitingApp = true;
-    log.t('Caught window close event. Hiding window and syncing data.');
-    final calcCubit = context.read<CalculatorCubit>();
-    await windowManager.hide();
-    await calcCubit.syncData();
-    log.t('Sync complete. Exiting application.');
-    await windowManager.destroy();
+    AppWindow.instance?.runBeforeExit(context.read<CalculatorCubit>().syncData);
   }
 
   @override
@@ -68,6 +37,12 @@ class _AppWidgetState extends State<AppWidget> with WindowListener {
             theme: state.theme,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
+            // Some packages still use the Material library bundled with Flutter.
+            // This passes our theme on to them.
+            builder: (context, child) {
+              // ignore: deprecated_member_use
+              return MaterialUiCompatibilityBridge(child: child!);
+            },
             routes: {
               CalculatorPage.id: (context) => CalculatorPage(),
               PurchasesPage.id: (context) => const PurchasesPage(),
