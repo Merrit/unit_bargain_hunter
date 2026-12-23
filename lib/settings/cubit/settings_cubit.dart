@@ -1,5 +1,5 @@
 import 'package:bloc/bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../calculator/models/models.dart';
@@ -14,21 +14,22 @@ class SettingsCubit extends Cubit<SettingsState> {
   final StorageService _storageService;
 
   SettingsCubit(this._storageService, {required SettingsState initialState})
-      : super(initialState);
+    : super(initialState);
 
   static Future<SettingsCubit> initialize(
     StorageService storageService,
   ) async {
-    final List<dynamic>? savedEnabledUnitStrings =
-        await storageService.getValue('enabledUnits');
+    final List<dynamic>? savedEnabledUnitStrings = await storageService
+        .getValue('enabledUnits');
 
     final List<Unit> enabledUnits;
     if (savedEnabledUnitStrings == null) {
       enabledUnits = Unit.all;
     } else {
-      enabledUnits = savedEnabledUnitStrings //
-          .map((dynamic unit) => Unit.fromString(unit))
-          .toList();
+      enabledUnits =
+          savedEnabledUnitStrings //
+              .map((dynamic unit) => Unit.fromString(unit))
+              .toList();
     }
 
     final bool showCostPerHundred =
@@ -63,15 +64,16 @@ class SettingsCubit extends Cubit<SettingsState> {
   ///
   /// If the user has not made a choice, the system's theme is used.
   static Future<ThemeMode> _getThemeMode() async {
-    final String? savedThemePreference =
-        await StorageService.instance?.getValue(
-      'ThemeMode',
-    );
+    final String? savedThemePreference = await StorageService.instance
+        ?.getValue(
+          'ThemeMode',
+        );
 
-    final Brightness systemBrightness = WidgetsBinding //
-        .instance
-        .platformDispatcher
-        .platformBrightness;
+    final Brightness systemBrightness =
+        WidgetsBinding //
+            .instance
+            .platformDispatcher
+            .platformBrightness;
 
     switch (savedThemePreference) {
       case 'ThemeMode.dark':
@@ -107,9 +109,10 @@ class SettingsCubit extends Cubit<SettingsState> {
 
     emit(state.copyWith(enabledUnits: enabledUnits));
 
-    final List<String> enabledUnitsStrings = enabledUnits //
-        .map((Unit unit) => unit.toString())
-        .toList();
+    final List<String> enabledUnitsStrings =
+        enabledUnits //
+            .map((Unit unit) => unit.toString())
+            .toList();
 
     await _storageService.saveValue(
       key: 'enabledUnits',
@@ -131,7 +134,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> updateThemeMode(ThemeMode? newThemeMode) async {
     if (newThemeMode == null) return;
 
-    final newTheme = (newThemeMode == ThemeMode.light) //
+    final newTheme =
+        (newThemeMode == ThemeMode.light) //
         ? AppTheme.light
         : AppTheme.dark;
 

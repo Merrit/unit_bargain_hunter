@@ -1,6 +1,6 @@
 import 'package:badges/badges.dart' as badges;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:helpers/helpers.dart';
 
@@ -94,7 +94,8 @@ class SettingsView extends StatelessWidget {
           children: [
             appearanceSection,
             taxSection,
-            syncSection,
+            // Signing in to Google is not supported on web.
+            if (!kIsWeb) syncSection,
             versionSection,
           ],
         );
@@ -149,8 +150,9 @@ class _ThemeTile extends StatelessWidget {
           title: const Text('Dark mode'),
           secondary: const Icon(Icons.brightness_4),
           onChanged: (bool value) {
-            settingsCubit
-                .updateThemeMode(value ? ThemeMode.dark : ThemeMode.light);
+            settingsCubit.updateThemeMode(
+              value ? ThemeMode.dark : ThemeMode.light,
+            );
           },
         );
       },
@@ -257,7 +259,7 @@ class _UnitFilterSettingsState extends State<_UnitFilterSettings> {
                 },
               );
             },
-          )
+          ),
         ];
 
         return SingleChildScrollView(
@@ -416,8 +418,10 @@ class _EnableSyncTile extends StatelessWidget {
 
                   if (value) {
                     final scaffoldMessenger = ScaffoldMessenger.of(context);
-                    final success = await authCubit.signIn();
-                    if (success) {
+                    final result = await authCubit.signIn();
+                    if (result == SignInResult.canceled) return;
+
+                    if (result == SignInResult.success) {
                       scaffoldMessenger.showSnackBar(
                         const SnackBar(
                           content: Text('Signed in successfully'),
@@ -450,6 +454,8 @@ class _EnableSyncTile extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Please purchase the pro version to use sync'),
+        // Snackbars with an action otherwise stay until dismissed.
+        persist: false,
         action: SnackBarAction(
           label: 'Purchase',
           onPressed: () => Navigator.pushNamed(context, PurchasesPage.id),
@@ -461,7 +467,8 @@ class _EnableSyncTile extends StatelessWidget {
   void showSigningInDialog(BuildContext context) {
     final authCubit = context.read<AuthenticationCubit>();
 
-    final bool isMobile = defaultTargetPlatform == TargetPlatform.iOS ||
+    final bool isMobile =
+        defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.android;
 
     final String instructions = isMobile
@@ -484,7 +491,12 @@ class _EnableSyncTile extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: () {
-                  authCubit.cancelSignIn();
+                  if (authCubit.state.waitingForUserToSignIn) {
+                    authCubit.cancelSignIn();
+                  } else {
+                    // Sign in ended before this dialog could listen for it.
+                    Navigator.of(context).pop();
+                  }
                 },
                 child: const Text('Cancel'),
               ),

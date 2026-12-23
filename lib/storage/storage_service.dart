@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:helpers/helpers.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../logs/logs.dart';
@@ -74,8 +74,10 @@ class StorageService {
     try {
       return await Hive.openBox(storageAreaName ?? _generalBox);
     } on Exception catch (e) {
-      log.e('Unable to access storage; is another app instance '
-          'already running? \n$e');
+      log.e(
+        'Unable to access storage; is another app instance '
+        'already running? \n$e',
+      );
       exit(1);
     }
   }

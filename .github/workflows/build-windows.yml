@@ -29,16 +29,17 @@ jobs:
         if: inputs.pre-release == true
         run: echo "prerelease=true" >> $GITHUB_ENV
 
+      - name: Checkout code
+        uses: actions/checkout@v7
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
-
-      - name: Checkout code
-        uses: actions/checkout@v4
+        with:
+          flutter-version-file: pubspec.yaml
 
       - name: Prepare for build
         run: |
           flutter config --enable-windows-desktop
-          flutter upgrade
           flutter pub get
 
       # ----------------------------------- Build ---------------------------- #
@@ -46,12 +47,12 @@ jobs:
       - name: Run build script
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: flutter pub run flutter_app_builder -v --platforms=windows
+        run: dart run flutter_app_builder -v --platforms=windows
 
       # ---------------------------------- Upload ---------------------------- #
 
       - name: Upload Windows Store MSIX artifact to workflow
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-store-artifact
           path: output/*.msix
@@ -61,7 +62,7 @@ jobs:
         run: rm output/*.msix
 
       - name: Upload artifacts to workflow
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-artifacts
           path: output/*

@@ -94,7 +94,8 @@ class Item extends Equatable {
   }
 
   @override
-  String toString() => '\n'
+  String toString() =>
+      '\n'
       'uuid: $uuid \n'
       'price: $price \n'
       'quantity: $quantity \n'
@@ -167,7 +168,7 @@ class Item extends Equatable {
     if (cost.value == 0.0) {
       log.e('No cost found for base unit: $baseUnit in item: $this');
     }
-    
+
     return cost.value;
   }
 }

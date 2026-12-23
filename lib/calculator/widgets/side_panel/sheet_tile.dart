@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:helpers/helpers.dart';
-import 'package:super_context_menu/super_context_menu.dart';
 
 import '../../../l10n/helper.dart';
 import '../../../purchases/cubit/purchases_cubit.dart';
@@ -53,29 +52,37 @@ class _SheetTileState extends State<SheetTile> {
         builder: (context, state) {
           final int index = state.sheets.indexOf(sheet);
           final bool isActiveSheet = (sheet == state.activeSheet);
-          final bool proPurchased = context //
-              .watch<PurchasesCubit>()
-              .state
-              .proPurchased;
+          final bool proPurchased =
+              context //
+                  .watch<PurchasesCubit>()
+                  .state
+                  .proPurchased;
           final bool proFeaturesDisabled = !proPurchased && (index > 4);
 
-          final Widget? subtitle = (sheet.subtitle != null) //
+          final Widget? subtitle =
+              (sheet.subtitle != null) //
               ? Text(sheet.subtitle!)
               : null;
 
-          return ContextMenuWidget(
-            // Context menu is disabled on mobile, as it conflicts with the long
-            // press to reorder sheets.
-            // Instead, users can access such settings via the app bar.
-            contextMenuIsAllowed: (_) => !defaultTargetPlatform.isMobile,
-            menuProvider: (_) {
-              return Menu(
-                children: [
-                  MenuAction(
-                    title: context.translations.remove,
-                    callback: () => _showConfirmRemovalDialog(context, sheet),
-                  ),
-                ],
+          return MenuAnchor(
+            menuChildren: [
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.delete),
+                onPressed: () => _showConfirmRemovalDialog(context, sheet),
+                child: Text(context.translations.remove),
+              ),
+            ],
+            builder: (context, controller, child) {
+              // Context menu is disabled on mobile, as it conflicts with the
+              // long press to reorder sheets.
+              // Instead, users can access such settings via the app bar.
+              if (defaultTargetPlatform.isMobile) return child!;
+
+              return GestureDetector(
+                onSecondaryTapUp: (details) {
+                  controller.open(position: details.localPosition);
+                },
+                child: child,
               );
             },
             child: Opacity(

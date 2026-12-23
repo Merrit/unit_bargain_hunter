@@ -20,11 +20,9 @@ class AppCubit extends Cubit<AppState> {
   final UpdateService _updateService;
 
   AppCubit({
-    required ReleaseNotesService releaseNotesService,
-    required UpdateService updateService,
-  })  : _updateService = updateService,
-        _releaseNotesService = releaseNotesService,
-        super(AppState.initial()) {
+    required this._releaseNotesService,
+    required this._updateService,
+  }) : super(AppState.initial()) {
     _init();
   }
 
@@ -50,21 +48,24 @@ class AppCubit extends Cubit<AppState> {
   /// Fetches version data from the update service.
   Future<void> _fetchVersionData() async {
     final versionInfo = await _updateService.getVersionInfo();
-    emit(state.copyWith(
-      runningVersion: versionInfo.currentVersion,
-      updateVersion: versionInfo.latestVersion,
-      updateAvailable: versionInfo.updateAvailable,
-      showUpdateButton: (Platform.isDesktop && versionInfo.updateAvailable),
-    ));
+    emit(
+      state.copyWith(
+        runningVersion: versionInfo.currentVersion,
+        updateVersion: versionInfo.latestVersion,
+        updateAvailable: versionInfo.updateAvailable,
+        showUpdateButton: (Platform.isDesktop && versionInfo.updateAvailable),
+      ),
+    );
   }
 
   /// Fetches release notes from the release notes service.
   Future<void> _fetchReleaseNotes() async {
     if (state.firstRun) return;
 
-    final String? lastReleaseNotesVersionShown = await StorageService //
-        .instance
-        ?.getValue('lastReleaseNotesVersionShown');
+    final String? lastReleaseNotesVersionShown =
+        await StorageService //
+            .instance
+            ?.getValue('lastReleaseNotesVersionShown');
 
     if (lastReleaseNotesVersionShown == state.runningVersion) return;
 

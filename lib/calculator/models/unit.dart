@@ -13,10 +13,10 @@ abstract class Unit extends Equatable {
 
   /// A list of all the units that can be used for calculations.
   static List<Unit> get all => [
-        ...const Weight().subTypes,
-        ...const Volume().subTypes,
-        const ItemUnit(),
-      ];
+    ...const Weight().subTypes,
+    ...const Volume().subTypes,
+    const ItemUnit(),
+  ];
 
   // Weight-based units.
   static Unit get milligram => Milligram();
@@ -34,8 +34,10 @@ abstract class Unit extends Equatable {
   // Item-based unit.
   static Unit get item => const ItemUnit();
 
+  /// The type is the only thing that sets units apart, and `Equatable` doesn't
+  /// compare it by itself.
   @override
-  List<Object> get props => [];
+  List<Object> get props => [runtimeType];
 
   /// Accepts a String version, obtained via eg `Kilogram.toString()`.
   ///
@@ -88,8 +90,11 @@ abstract class Unit extends Equatable {
 abstract class UnitType {
   const UnitType();
 
-  static List<Unit> get all =>
-      [const Weight(), const Volume(), const ItemUnit()];
+  static List<Unit> get all => [
+    const Weight(),
+    const Volume(),
+    const ItemUnit(),
+  ];
   static Unit get weight => const Weight();
   static Unit get volume => const Volume();
   static Unit get item => const ItemUnit();
@@ -109,12 +114,12 @@ class Weight extends Unit {
 
   @override
   List<Unit> get subTypes => [
-        Milligram(),
-        Gram(),
-        Kilogram(),
-        Ounce(),
-        Pound(),
-      ];
+    Milligram(),
+    Gram(),
+    Kilogram(),
+    Ounce(),
+    Pound(),
+  ];
 
   @override
   String toString() => 'weight';

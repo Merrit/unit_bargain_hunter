@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,8 +87,8 @@ class _ItemContents extends StatelessWidget {
                 // ignore: prefer_interpolation_to_compose_strings
                 '+' + context.translations.tax.toLowerCase(),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.greenAccent,
-                    ),
+                  color: Colors.greenAccent,
+                ),
               ),
           ],
         );
@@ -178,7 +178,8 @@ class _UnitCalculations extends StatelessWidget {
                 final List<Cost> costsPerUnit = [...item.costPerUnit];
 
                 costsPerUnit.removeWhere(
-                    (cost) => !settingsState.enabledUnits.contains(cost.unit));
+                  (cost) => !settingsState.enabledUnits.contains(cost.unit),
+                );
 
                 if (costsPerUnit.isEmpty || !calcState.resultExists) {
                   return const SizedBox();
@@ -190,8 +191,11 @@ class _UnitCalculations extends StatelessWidget {
                     const Divider(),
                     const _CostPerHundredWidget(),
                     ...costsPerUnit.map((cost) {
-                      final double value =
-                          _valueWithTax(item.taxIncluded, cost.value, taxRate);
+                      final double value = _valueWithTax(
+                        item.taxIncluded,
+                        cost.value,
+                        taxRate,
+                      );
 
                       final valueString = _valueAsString(value);
 

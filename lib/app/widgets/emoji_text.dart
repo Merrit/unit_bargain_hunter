@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Given a string containing emojis, builds a RichText widget where the
 /// emojis are separate `TextSpan`s that will display emoji correctly.
@@ -24,7 +24,8 @@ class EmojiText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final emojiTextStyle = textStyle?.copyWith(fontFamily: 'Emoji') ??
+    final emojiTextStyle =
+        textStyle?.copyWith(fontFamily: 'Emoji') ??
         const TextStyle(fontFamily: 'Emoji');
     final List<TextSpan> children = [];
     final Runes runes = text.runes;

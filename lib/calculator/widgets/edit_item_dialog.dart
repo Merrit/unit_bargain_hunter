@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:helpers/helpers.dart';
@@ -64,11 +64,13 @@ class _EditItemDialogState extends State<EditItemDialog> {
         const SingleActivator(
           LogicalKeyboardKey.enter,
           control: true,
-        ): () => _saveItemChanges(context),
+        ): () =>
+            _saveItemChanges(context),
         const SingleActivator(
           LogicalKeyboardKey.keyS,
           control: true,
-        ): () => _saveItemChanges(context),
+        ): () =>
+            _saveItemChanges(context),
       },
       child: Column(
         children: [
@@ -171,10 +173,12 @@ class _EditItemDialogState extends State<EditItemDialog> {
                 setState(() => item = item.copyWith(unit: value));
               },
               items: item.unit.baseUnit.subTypes
-                  .map((value) => DropdownMenuItem<Unit>(
-                        value: value,
-                        child: Text('$value'),
-                      ))
+                  .map(
+                    (value) => DropdownMenuItem<Unit>(
+                      value: value,
+                      child: Text('$value'),
+                    ),
+                  )
                   .toList(),
             ),
           ),
@@ -188,12 +192,13 @@ class _EditItemDialogState extends State<EditItemDialog> {
     final navigator = Navigator.of(context);
 
     calcCubit.updateItem(
-        item: item.copyWith(
-      location: locationTextFieldController.text,
-      details: detailsTextFieldController.text,
-      price: double.tryParse(priceTextFieldController.text),
-      quantity: double.tryParse(quantityTextFieldController.text),
-    ));
+      item: item.copyWith(
+        location: locationTextFieldController.text,
+        details: detailsTextFieldController.text,
+        price: double.tryParse(priceTextFieldController.text),
+        quantity: double.tryParse(quantityTextFieldController.text),
+      ),
+    );
 
     navigator.pop();
   }

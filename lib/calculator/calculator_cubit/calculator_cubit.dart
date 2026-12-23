@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:collection/collection.dart';
@@ -46,7 +47,10 @@ class CalculatorCubit extends Cubit<CalculatorState> {
     if (storedSheets.isEmpty) {
       sheets = [Sheet()];
     } else {
-      sheets = storedSheets.map((e) => Sheet.fromJson(e)).toList();
+      // Sheets are saved as JSON, but some have been found stored as a `Map`.
+      sheets = storedSheets
+          .map((e) => Sheet.fromJson(e is String ? e : jsonEncode(e)))
+          .toList();
     }
 
     sheets = putSheetsInOrder(sheets);
@@ -228,8 +232,9 @@ class CalculatorCubit extends Cubit<CalculatorState> {
   Future<void> updateActiveSheet(Sheet sheet) async {
     assert(state.activeSheet != null);
     final activeSheetIndex = state.sheets.indexOf(state.activeSheet!);
-    final sheets = List<Sheet>.from(state.sheets) //
-      ..[activeSheetIndex] = sheet;
+    final sheets =
+        List<Sheet>.from(state.sheets) //
+          ..[activeSheetIndex] = sheet;
     emit(state.copyWith(sheets: sheets, activeSheet: sheet));
     await _saveSheet(sheet);
   }
@@ -250,18 +255,22 @@ class CalculatorCubit extends Cubit<CalculatorState> {
   }
 
   Future<void> removeSheet(Sheet sheet) async {
-    List<Sheet> sheets = List<Sheet>.from(state.sheets) //
-      ..remove(sheet);
+    List<Sheet> sheets =
+        List<Sheet>.from(state.sheets) //
+          ..remove(sheet);
     sheets = putSheetsInOrder(sheets);
-    final Sheet? activeSheet = (sheet == state.activeSheet) //
+    final Sheet? activeSheet =
+        (sheet == state.activeSheet) //
         ? sheets.firstOrNull
         : null;
-    emit(state.copyWith(
-      sheets: sheets,
-      activeSheet: activeSheet,
-      activeSheetId: activeSheet?.uuid,
-      result: state.result,
-    ));
+    emit(
+      state.copyWith(
+        sheets: sheets,
+        activeSheet: activeSheet,
+        activeSheetId: activeSheet?.uuid,
+        result: state.result,
+      ),
+    );
     await _storageService.deleteValue(sheet.uuid, storageArea: 'sheets');
     await _saveAllSheets();
   }
@@ -278,8 +287,9 @@ class CalculatorCubit extends Cubit<CalculatorState> {
   }
 
   /// Called when the user is reordering the list of sheets.
+  ///
+  /// [newIndex] is the sheet's final position in the reordered list.
   Future<void> reorderSheets(int oldIndex, int newIndex) async {
-    if (oldIndex < newIndex) newIndex -= 1;
     final List<Sheet> sheets = List<Sheet>.from(state.sheets)
       ..removeAt(oldIndex)
       ..insert(newIndex, state.sheets[oldIndex]);
@@ -288,10 +298,12 @@ class CalculatorCubit extends Cubit<CalculatorState> {
     }
     // sheets = putSheetsInOrder(sheets);
     final activeSheetId = state.activeSheet?.uuid;
-    emit(state.copyWith(
-      sheets: sheets,
-      activeSheet: sheets.singleWhere((e) => e.uuid == activeSheetId),
-    ));
+    emit(
+      state.copyWith(
+        sheets: sheets,
+        activeSheet: sheets.singleWhere((e) => e.uuid == activeSheetId),
+      ),
+    );
     await _saveAllSheets();
   }
 
