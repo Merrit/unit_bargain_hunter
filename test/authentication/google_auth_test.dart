@@ -80,6 +80,16 @@ void main() {
       expect(await GoogleAuth().signin(), null);
     });
 
+    test('throws if Android reports a failure as canceled', () async {
+      when(() => platform.authenticate(any())).thenThrow(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.canceled,
+          description: '[16] Account reauth failed.',
+        ),
+      );
+      expect(GoogleAuth().signin(), throwsA(isA<GoogleSignInException>()));
+    });
+
     test('throws on other errors', () async {
       when(() => platform.authenticate(any())).thenThrow(
         const GoogleSignInException(
