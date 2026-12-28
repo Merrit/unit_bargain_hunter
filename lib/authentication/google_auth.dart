@@ -114,13 +114,23 @@ class GoogleAuth {
 
       return authorization.authClient(scopes: scopes).credentials;
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
+      if (e.code == GoogleSignInExceptionCode.canceled &&
+          !_isMisreportedFailure(e)) {
         log.i('Sign in was canceled.');
         return null;
       }
 
       rethrow;
     }
+  }
+
+  /// Whether [e] is a failure that Android reports as the user canceling.
+  ///
+  /// Happens after choosing an account if Google doesn't recognize the app, for
+  /// example because it is signed with a key that isn't registered. Only the
+  /// description tells it apart: "[16] Account reauth failed."
+  static bool _isMisreportedFailure(GoogleSignInException e) {
+    return e.description?.toLowerCase().contains('reauth failed') ?? false;
   }
 
   /// google_sign_in doesn't provide us with a refresh token, so this is a
